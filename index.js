@@ -340,8 +340,25 @@ ${instruccionEstilo(estilo)}` },
   return carta;
 }
 
+// Fallo del servicio de lectura (sin saldo, clave mala o caída): no es culpa del cliente ni se arregla reintentando
+const esCaida = m => /no credits|insufficient_quota|billing|exceeded your current quota|incorrect api key|invalid api key|401|account.*(deactivated|disabled)/i.test(m);
+const AVISO_FALLOS = (process.env.AVISO_FALLOS || 'tienda.kartia@gmail.com').split(',').map(e => e.trim()).filter(Boolean);
+let ultimoAvisoFallo = 0;
+function avisarFallo(m) {
+  if (Date.now() - ultimoAvisoFallo < 3 * 60 * 60 * 1000) return; // como mucho un aviso cada 3 horas
+  ultimoAvisoFallo = Date.now();
+  const limpio = String(m).replace(/[<>&]/g, ' ').slice(0, 300);
+  for (const para of AVISO_FALLOS) enviarCorreo({
+    para, asunto: '⚠️ Carta Rápida no está leyendo cartas',
+    html: plantilla({ titulo: 'Carta Rápida no está leyendo cartas', texto: `El servicio de lectura está fallando y los clientes no pueden hacer su carta. Error: ${limpio}. Si dice «no credits» o «quota», falta saldo en la cuenta de OpenAI de la clave que usa Carta Rápida. Si dice «API key», la clave no es válida.`, boton: 'Ver el saldo en OpenAI', enlace: 'https://platform.openai.com/settings/organization/billing/overview' }),
+    texto: `Carta Rápida no está leyendo cartas. Error: ${limpio}\nRevisa el saldo de OpenAI: https://platform.openai.com/settings/organization/billing/overview`
+  });
+  console.error('[AVISO] fallo del servicio de lectura avisado por email');
+}
+
 function mensajeError(error) {
   const m = String(error && error.message || '');
+  if (esCaida(m)) return 'Estamos haciendo unas mejoras en Carta Rápida. Muy pronto estará disponible la nueva versión.';
   if (/unsupported image|image_parse_error|invalid_image/i.test(m)) return 'Formato de imagen no compatible. Usa JPG, PNG o WEBP.';
   if (/rate limit|quota|429/i.test(m)) return 'Ahora mismo hay mucha demanda. Inténtalo de nuevo en un minuto.';
   if (/^(No hemos|La carta es)/.test(m)) return m;
@@ -414,7 +431,9 @@ app.post('/procesar', limiteProcesar, upload.any(), async (req, res) => {
     res.json({ ok: true, carta, logo });
   } catch (error) {
     console.error('[PROCESAR] error:', error.message);
-    res.json({ ok: false, error: mensajeError(error) });
+    const caido = esCaida(String(error && error.message || ''));
+    if (caido) avisarFallo(error.message);
+    res.json({ ok: false, error: mensajeError(error), ...(caido ? { caido: true } : {}) });
   }
 });
 

@@ -702,6 +702,10 @@
 
   /* Hide initial static .msg (replaced by mascot greeting) */
   #msgs > .msg:first-of-type:not(#msgTyping):not(#msgStatus):not(#msgResult) { display: none; }
+  /* Los mensajes de la herramienta no son el bocadillo de la mascota (.bubble absoluto y en una línea): sin esto, los errores salían cortados y casi invisibles */
+  #msgs .bubble { position: static; transform: none; white-space: normal; top: auto; left: auto; box-shadow: none; }
+  #msgs .bubble::after { display: none; }
+  #msgStatus.aviso .bubble { background: #FFF4EF; border: 1.5px solid #FF4A1C; border-radius: 14px; padding: 14px 16px; color: #1A1A1A; font-size: 15px; line-height: 1.5; max-width: none; }
 
   @media (max-width: 767px) {
     .top-strip { display: none; }

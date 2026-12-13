@@ -869,6 +869,10 @@
 
   /* Hide initial static .msg (replaced by mascot greeting) */
   #msgs > .msg:first-of-type:not(#msgTyping):not(#msgStatus):not(#msgResult) { display: none; }
+  /* Los mensajes de la herramienta no son el bocadillo de la mascota (.bubble absoluto y en una línea): sin esto, los errores salían cortados y casi invisibles */
+  #msgs .bubble { position: static; transform: none; white-space: normal; top: auto; left: auto; box-shadow: none; }
+  #msgs .bubble::after { display: none; }
+  #msgStatus.aviso .bubble { background: #FFF4EF; border: 1.5px solid #FF4A1C; border-radius: 14px; padding: 14px 16px; color: #1A1A1A; font-size: 15px; line-height: 1.5; max-width: none; }
 
   @media (max-width: 767px) {
     .top-strip { display: none; }
@@ -3091,11 +3095,14 @@
     }, 400);
   }
 
-  function status(text) {
+  function status(text, caido) {
     stopCountdown();
-    document.getElementById('statusText').textContent = text;
-    document.getElementById('msgStatus').style.display = 'flex';
-    scroll();
+    const t = document.getElementById('statusText'), m = document.getElementById('msgStatus');
+    t.textContent = text;
+    m.style.display = 'flex';
+    m.classList.add('aviso');
+    // El aviso está arriba de la herramienta: se lleva a la vista para que no parezca que no pasa nada
+    setTimeout(() => m.scrollIntoView({ behavior: 'smooth', block: 'center' }), 450);
   }
 
   async function run() {
@@ -3130,7 +3137,7 @@
       const data = await res.json();
       stopCountdown();
       if (!data.ok && data.limite && data.pro) setTimeout(() => mostrarPro(data.error), 400);
-      if (!data.ok) throw new Error(data.error || 'Ha habido un problema. Inténtalo de nuevo.');
+      if (!data.ok) { const e = new Error(data.error || 'Ha habido un problema. Inténtalo de nuevo.'); e.caido = !!data.caido; throw e; }
       medir('carta_generada', { fotos: filesList.length, estilo: estiloActual });
       cartaGuardadaId = null;
       mostrarCarta(data.carta);
@@ -3149,7 +3156,7 @@
       document.getElementById('mainBtn').style.pointerEvents = 'auto';
       document.getElementById('mainBtn').disabled = false;
       setEstado(filesList.length > 0 || document.getElementById('txt').value.trim() ? 'subida' : 'inicial');
-      status(mensajeError);
+      status(mensajeError, err && err.caido);
     }
   }
 

@@ -685,11 +685,14 @@
     }, 400);
   }
 
-  function status(text) {
+  function status(text, caido) {
     stopCountdown();
-    document.getElementById('statusText').textContent = text;
-    document.getElementById('msgStatus').style.display = 'flex';
-    scroll();
+    const t = document.getElementById('statusText'), m = document.getElementById('msgStatus');
+    t.textContent = text;
+    m.style.display = 'flex';
+    m.classList.add('aviso');
+    // El aviso está arriba de la herramienta: se lleva a la vista para que no parezca que no pasa nada
+    setTimeout(() => m.scrollIntoView({ behavior: 'smooth', block: 'center' }), 450);
   }
 
   async function run() {
@@ -724,7 +727,7 @@
       const data = await res.json();
       stopCountdown();
       if (!data.ok && data.limite && data.pro) setTimeout(() => mostrarPro(data.error), 400);
-      if (!data.ok) throw new Error(data.error || 'Ha habido un problema. Inténtalo de nuevo.');
+      if (!data.ok) { const e = new Error(data.error || 'Ha habido un problema. Inténtalo de nuevo.'); e.caido = !!data.caido; throw e; }
       medir('carta_generada', { fotos: filesList.length, estilo: estiloActual });
       cartaGuardadaId = null;
       mostrarCarta(data.carta);
@@ -743,7 +746,7 @@
       document.getElementById('mainBtn').style.pointerEvents = 'auto';
       document.getElementById('mainBtn').disabled = false;
       setEstado(filesList.length > 0 || document.getElementById('txt').value.trim() ? 'subida' : 'inicial');
-      status(mensajeError);
+      status(mensajeError, err && err.caido);
     }
   }
 
