@@ -67,7 +67,7 @@ async function propuesta(codigo) {
   return datos;
 }
 
-function crearRutas(app, { enviarCorreo, plantilla, evento }) {
+function crearRutas(app, { enviarCorreo, plantilla, evento, esAdmin = () => false }) {
   const path = require('path');
   const PAGINA = path.join(__dirname, 'paginas', 'presupuesto.html');
 
@@ -81,8 +81,9 @@ function crearRutas(app, { enviarCorreo, plantilla, evento }) {
     const d = await propuesta(req.params.codigo);
     res.set('Cache-Control', 'no-store');
     if (!d) return res.status(404).json({ ok: false });
-    evento && evento('presupuesto_visita', d.formato);
-    res.json({ ok: true, ...d });
+    const prueba = esAdmin(req);
+    if (!prueba) evento && evento('presupuesto_visita', d.formato);
+    res.json({ ok: true, ...d, ...(prueba ? { prueba: true } : {}) });
   });
 
   // El logo de la tapa (silueta blanca en PNG). Se sirve desde aquí para poder pasarlo a tinta oscura en el navegador.

@@ -46,7 +46,10 @@ app.use(express.static('public', {
 }));
 
 // Carta Rápida desde un presupuesto de Kartia (visor 3D): página privada y datos de la propuesta
-const Presupuesto = require('./presupuesto').crearRutas(app, { enviarCorreo, plantilla, evento });
+// Ricardo y el equipo (cuentas de administración) prueban la página sin gastar la carta gratis ni mandar avisos
+const { usuarioDe: usuarioAdmin, ADMINS: ADMINS_CR } = require('./cuentas');
+const esAdmin = req => { try { const u = usuarioAdmin(req); return !!(u && ADMINS_CR.includes(u.email)); } catch (e) { return false; } };
+const Presupuesto = require('./presupuesto').crearRutas(app, { enviarCorreo, plantilla, evento, esAdmin });
 
 // Tipografías de las cartas para la vista previa (las mismas del PDF)
 app.get('/carta/fuentes.css', (req, res) => {
@@ -383,7 +386,8 @@ app.post('/procesar', limiteProcesar, upload.any(), async (req, res) => {
     // Desde un presupuesto de Kartia, la primera carta de esa propuesta es gratis aunque ya haya hecho otras.
     // Las siguientes siguen las reglas de todos (y ahí aparece la suscripción).
     const codigoP = String(req.body.presupuesto || '');
-    const prop = Presupuesto.CODIGO_OK.test(codigoP) && usados('p:' + codigoP, 'lectura', 0) === 0 ? await Presupuesto.propuesta(codigoP) : null;
+    const prueba = Presupuesto.CODIGO_OK.test(codigoP) && esAdmin(req);
+    const prop = Presupuesto.CODIGO_OK.test(codigoP) && (prueba || usados('p:' + codigoP, 'lectura', 0) === 0) ? await Presupuesto.propuesta(codigoP) : null;
     const tope = prop ? null : topeLectura(req, planLee, quien);
     if (tope) { console.warn(`[LIMITE] lectura ${quien} · ${planLee.plan}`); return res.json({ ok: false, limite: true, ...tope }); }
 
@@ -432,9 +436,12 @@ app.post('/procesar', limiteProcesar, upload.any(), async (req, res) => {
     console.log(`[PROCESAR] ok · ${carta.secciones.length} secciones · ${platos} platos · "${carta.nombre_restaurante}"`);
     if (!platos) return res.json({ ok: false, error: 'No hemos encontrado platos en la imagen. Prueba con una foto más nítida y de frente.' });
 
-    anotarUso(quien, 'lectura');
-    if (planLee.plan === 'gratis') anotarUso('ip:' + (req.ip || '?'), 'lectura');
-    if (prop) { anotarUso('p:' + prop.codigo, 'lectura'); Presupuesto.avisarUso(prop, carta); evento('presupuesto_carta', prop.formato); }
+    if (prueba) console.log(`[PRESUPUESTO] prueba de administración · ${codigoP} · no cuenta ni avisa`);
+    else {
+      anotarUso(quien, 'lectura');
+      if (planLee.plan === 'gratis') anotarUso('ip:' + (req.ip || '?'), 'lectura');
+      if (prop) { anotarUso('p:' + prop.codigo, 'lectura'); Presupuesto.avisarUso(prop, carta); evento('presupuesto_carta', prop.formato); }
+    }
     evento('carta_generada', estilo, origenDe(req));
     res.json({ ok: true, carta, logo });
   } catch (error) {
@@ -451,6 +458,7 @@ const limiteRehacerGratis = crearLimite(8, 12,
   'Has usado los ajustes gratis. Con Carta Pro son ilimitados: pruébala gratis 7 días.',
   'Has usado los ajustes gratis de hoy. Con Carta Pro son ilimitados: pruébala gratis 7 días.');
 const soloGratis = limite => async (req, res, next) => {
+  if (esAdmin(req)) return next();
   try { const p = await planDe(req); if (p.plan !== 'gratis') return next(); } catch (e) {}
   limite(req, { status: code => ({ json: d => res.status(code === 429 ? 402 : code).json({ ...d, pro: true }) }) }, next);
 };

@@ -36,6 +36,7 @@ header{height:56px;padding:0 20px;display:flex;align-items:center;justify-conten
 .atajos::-webkit-scrollbar{display:none}
 .atajos a{flex:none;font-size:14px;font-weight:500;text-decoration:none;border:1px solid var(--borde);border-radius:18px;padding:9px 14px;white-space:nowrap}
 .bloque{scroll-margin-top:12px}
+.modo-prueba{background:#0E0E0E;color:#fff;font-size:13px;line-height:1.4;padding:8px 20px;text-align:center}
 .mini{margin:0;font-size:13px;line-height:1.45;color:var(--gris)}
 .rejilla-estilos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .rejilla-estilos button{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:13px;font-weight:500}
@@ -414,6 +415,13 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
       $('volverVisor').href = $('verEn3D').href = p.visor;
       $('volverVisor').hidden = false;
       $('aNombre').value = p.nombre || '';
+      if (p.prueba) {
+        estado.cambios = 999;
+        $('cambiosQuedan').textContent = 'Modo prueba: cambios sin límite.';
+        const b = document.createElement('div'); b.className = 'modo-prueba';
+        b.textContent = 'Modo prueba (cuenta de Kartia): puedes repetir todo. No gasta la carta gratis del cliente ni manda avisos.';
+        document.querySelector('.app').prepend(b);
+      }
       if (p.logo) cargarLogo();
     } catch (e) { sinPropuesta(); }
   }
