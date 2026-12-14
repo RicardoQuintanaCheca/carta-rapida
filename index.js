@@ -45,6 +45,9 @@ app.use(express.static('public', {
   }
 }));
 
+// Carta Rápida desde un presupuesto de Kartia (visor 3D): página privada y datos de la propuesta
+const Presupuesto = require('./presupuesto').crearRutas(app, { enviarCorreo, plantilla, evento });
+
 // Tipografías de las cartas para la vista previa (las mismas del PDF)
 app.get('/carta/fuentes.css', (req, res) => {
   res.type('text/css').set('Cache-Control', 'public, max-age=86400').send(CSS_FUENTES_WEB);
@@ -377,7 +380,11 @@ app.post('/procesar', limiteProcesar, upload.any(), async (req, res) => {
 
     const planLee = await planDe(req);
     const quien = quienLee(req, res, planLee);
-    const tope = topeLectura(req, planLee, quien);
+    // Desde un presupuesto de Kartia, la primera carta de esa propuesta es gratis aunque ya haya hecho otras.
+    // Las siguientes siguen las reglas de todos (y ahí aparece la suscripción).
+    const codigoP = String(req.body.presupuesto || '');
+    const prop = Presupuesto.CODIGO_OK.test(codigoP) && usados('p:' + codigoP, 'lectura', 0) === 0 ? await Presupuesto.propuesta(codigoP) : null;
+    const tope = prop ? null : topeLectura(req, planLee, quien);
     if (tope) { console.warn(`[LIMITE] lectura ${quien} · ${planLee.plan}`); return res.json({ ok: false, limite: true, ...tope }); }
 
     const archivos = req.files || [];
@@ -427,6 +434,7 @@ app.post('/procesar', limiteProcesar, upload.any(), async (req, res) => {
 
     anotarUso(quien, 'lectura');
     if (planLee.plan === 'gratis') anotarUso('ip:' + (req.ip || '?'), 'lectura');
+    if (prop) { anotarUso('p:' + prop.codigo, 'lectura'); Presupuesto.avisarUso(prop, carta); evento('presupuesto_carta', prop.formato); }
     evento('carta_generada', estilo, origenDe(req));
     res.json({ ok: true, carta, logo });
   } catch (error) {
@@ -574,6 +582,7 @@ app.post('/pdf', limitePDF, async (req, res) => {
     }
 
     const t0 = Date.now();
+    const desdePresupuesto = Presupuesto.CODIGO_OK.test(String((req.body || {}).presupuesto || ''));
     const porCorreo = !pro && !plan.usuario && destino && CORREO_ACTIVO; // con cuenta se descarga directamente
     const { pdf, info, vista } = await generarPDF(limpia, { estilo: estiloFinal, logo, credito: !pro, conVista: !!porCorreo, formato });
     console.log(`[PDF] ${estiloFinal} · ${formato} · ${info.paginas} pág · ${info.columnas} col · ${info.platos} platos · ${plan.plan} · ${Date.now() - t0} ms`);
@@ -594,6 +603,11 @@ app.post('/pdf', limitePDF, async (req, res) => {
         texto: 'Aquí tienes tu carta, adjunta en PDF A4 y lista para imprimir. Carta Rápida · ' + WEB.replace(/^https?:\/\//, ''),
         adjuntos: [{ nombre: nombreArchivo, contenido: Buffer.from(pdf) }]
       });
+      if (enviado && desdePresupuesto) {
+        anotarUso('e:' + destino, 'envio');
+        evento('pdf_presupuesto', estiloFinal, origenDe(req));
+        return res.send(Buffer.from(pdf));
+      }
       if (enviado) {
         anotarUso('e:' + destino, 'envio');
         evento('pdf_gratis', estiloFinal, origenDe(req));

@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Las hojas de tu carta · Kartia</title>
+<link rel="icon" href="/favicon-32.png">
+<style>
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-display:swap;font-weight:200 800;font-stretch:100%;src:url(/fuentes/bricolage.woff2) format("woff2-variations")}
+:root{
+  --tapa:#2B2B2B; --tinta:#0E0E0E; --gris:#5F5F5F; --linea:#EAEAEA; --borde:#D4D4D4; --suave:#F4F4F4;
+  --titular:"Bricolage Grotesque", system-ui, sans-serif;
+  --texto:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:#fff;color:var(--tinta);font-family:var(--texto);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;min-height:100dvh}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+header{height:56px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--linea);flex:none}
+.marca{font-size:13px;font-weight:600;letter-spacing:.34em}
+.enlace{font-size:14px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;background:none;border:0;padding:0;cursor:pointer}
+.paso{font-size:13px;color:var(--gris)}
+.pantalla{flex:1;display:none;flex-direction:column}
+.pantalla.on{display:flex}
+#p-carta footer{position:sticky;bottom:0;z-index:5;box-shadow:0 -1px 0 var(--linea)}
+main{flex:1;padding:22px 20px 0;display:flex;flex-direction:column}
+footer{background:#fff;padding:14px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font-family:var(--titular);font-weight:800;letter-spacing:-.04em;line-height:1.02;font-size:clamp(30px,9vw,38px)}
+h1.medio{font-size:clamp(25px,7.2vw,29px);line-height:1.05}
+.antetitulo{font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--tapa);text-transform:uppercase}
+.intro{margin:12px 0 0;font-size:16px;line-height:1.5;color:#444}
+.sub{margin:6px 0 0;font-size:14px;color:var(--gris)}
+.btn{height:56px;border-radius:14px;border:0;background:var(--tinta);color:#fff;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;cursor:pointer;width:100%;position:relative}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn2{height:48px;border-radius:14px;border:1px solid var(--borde);background:#fff;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;cursor:pointer;flex:1;position:relative}
+.fila{display:flex;gap:10px}
+.nota{margin:2px 0 0;text-align:center;font-size:13px;color:var(--gris)}
+input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+svg{flex:none}
+
+/* Portamenú en miniatura */
+.portamenu{height:232px;border-radius:18px;background:var(--suave);display:flex;align-items:center;justify-content:center;gap:22px;padding:0 16px}
+.tapa{width:128px;height:180px;border-radius:4px;background:var(--tapa);box-shadow:0 22px 34px -20px rgba(14,14,14,.6),inset 0 0 0 1px rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.tapa.slim{width:88px}
+.tapa.cuadrado{width:150px;height:150px}
+.tapa img{max-width:72%;max-height:46%;object-fit:contain;opacity:.42;mix-blend-mode:multiply;filter:brightness(0)}
+.datos-tapa{display:flex;flex-direction:column;gap:6px;min-width:0}
+.datos-tapa .eti{font-size:11px;font-weight:600;letter-spacing:.16em;color:var(--gris)}
+.datos-tapa .mat{font-family:var(--titular);font-weight:700;font-size:19px;line-height:1.15;letter-spacing:-.02em}
+.datos-tapa .hoja{font-size:13px;color:var(--gris);line-height:1.4}
+
+/* Fotos elegidas */
+.fotos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.foto{position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--suave)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto button{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(14,14,14,.72);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.foto span{position:absolute;left:8px;bottom:6px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.anadir{aspect-ratio:3/4;border-radius:10px;border:1.5px dashed var(--borde);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:500;color:var(--gris);position:relative;cursor:pointer}
+
+/* Leyendo */
+.leyendo{align-items:center;text-align:center;padding-top:36px}
+.hojita{width:180px;height:240px;border-radius:6px;background:#fff;box-shadow:0 24px 40px -24px rgba(14,14,14,.45),0 0 0 1px var(--linea);position:relative;overflow:hidden;transform:rotate(-2deg)}
+.hojita img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.escaner{position:absolute;left:0;right:0;height:2px;background:var(--tapa);box-shadow:0 0 18px 4px color-mix(in srgb,var(--tapa) 30%,transparent);animation:escanea 2.4s ease-in-out infinite}
+@keyframes escanea{0%{top:8%}50%{top:90%}100%{top:8%}}
+@media (prefers-reduced-motion:reduce){.escaner{animation:none;top:50%}}
+.barra{width:100%;height:3px;border-radius:3px;background:var(--linea);margin-top:28px;overflow:hidden}
+.barra div{width:0;height:100%;background:var(--tinta);transition:width .6s linear}
+.pasos{list-style:none;margin:24px 0 0;padding:0;width:100%;display:flex;flex-direction:column;gap:14px;font-size:15px;text-align:left}
+.pasos li{display:flex;align-items:center;gap:12px;color:var(--gris);transition:color .3s}
+.pasos li.hecho{color:var(--tinta)}
+.pasos .ico{width:18px;height:18px;display:flex;align-items:center;justify-content:center}
+.pasos .punto{width:8px;height:8px;border-radius:50%;background:var(--borde)}
+.pasos li.hecho .punto{display:none}
+.pasos li:not(.hecho) .ok{display:none}
+
+/* Vista de la carta */
+.cabeza{padding:18px 20px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.lienzo{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:16px 20px 20px;min-height:200px}
+.escala{position:relative;transition:opacity .2s}
+.escala.cargando{opacity:.4}
+.escala iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0;background:transparent;pointer-events:none}
+.marco{border-radius:7px;background:var(--tapa);box-shadow:0 30px 46px -26px rgba(14,14,14,.6);position:relative;overflow:hidden}
+.ventana{position:absolute;left:0;top:0;overflow:hidden}
+.marco .ventana{background:#fff}
+.esquina{position:absolute;width:13%;aspect-ratio:1;z-index:2}
+.estilos{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;flex:none}
+.estilos::-webkit-scrollbar{display:none}
+.estilos button{flex:none;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--borde);background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.estilos button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+
+/* Hoja de ajustes */
+.velo{position:fixed;inset:0;background:rgba(14,14,14,.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.velo.on{display:flex}
+.hoja-ajustes{width:100%;max-width:480px;background:#fff;border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;max-height:88vh;overflow:auto}
+.hoja-ajustes h2{margin:0;font-family:var(--titular);font-weight:800;font-size:22px;letter-spacing:-.03em}
+label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--gris)}
+.campo input,.campo textarea{font:inherit;font-size:16px;color:var(--tinta);border:1px solid var(--borde);border-radius:12px;padding:12px 14px;font-weight:400;width:100%}
+.campo textarea{min-height:220px;resize:vertical}
+.interruptor{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;min-height:44px}
+.interruptor input{width:48px;height:28px;appearance:none;-webkit-appearance:none;border-radius:14px;background:var(--borde);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.interruptor input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.interruptor input:checked{background:var(--tinta)}
+.interruptor input:checked::after{transform:translateX(20px)}
+
+/* Lista */
+.check{width:52px;height:52px;border-radius:50%;background:var(--tapa);display:flex;align-items:center;justify-content:center}
+.lista-pasos{margin-top:24px;border-top:1px solid var(--linea)}
+.lista-pasos div{padding:15px 0;border-bottom:1px solid var(--linea);display:flex;gap:14px;align-items:baseline;font-size:15px;line-height:1.45}
+.lista-pasos b.n{font-family:var(--titular);font-weight:800;width:18px;flex:none}
+.caja{border-radius:14px;background:var(--suave);padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.caja b{font-size:15px}
+.caja span{font-size:14px;line-height:1.45;color:#444}
+.firma{text-align:center;font-size:12px;color:var(--gris)}
+.aviso{margin-top:16px;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.45;background:#FFF4EF;border:1.5px solid #E2582F;display:none}
+.aviso.on{display:block}
+.aviso a{font-weight:600}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:gira .8s linear infinite;display:none}
+.btn.trabajando .spin{display:block}
+@keyframes gira{to{transform:rotate(360deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="marca">KARTIA</span>
+    <a class="enlace" id="volverVisor" href="#" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      Mi propuesta 3D
+    </a>
+    <span class="paso" id="paso" hidden></span>
+  </header>
+
+  <!-- 1 · Llegada -->
+  <section class="pantalla on" id="p-inicio" aria-labelledby="t-inicio">
+    <main>
+      <div class="portamenu">
+        <div class="tapa" id="tapa"><img id="tapaLogo" alt="" hidden></div>
+        <div class="datos-tapa">
+          <span class="eti">TU PORTAMENÚ</span>
+          <span class="mat" id="material">Tu portamenú Kartia</span>
+          <span class="hoja" id="hojaTxt">Cargando tu propuesta…</span>
+        </div>
+      </div>
+      <div class="antetitulo" style="margin-top:26px">El último paso</div>
+      <h1 id="t-inicio" style="margin-top:10px">Ahora, las hojas de tu carta.</h1>
+      <p class="intro">Haz una foto a la carta que usas hoy. La maquetamos a la medida de tu portamenú, lista para imprimir.</p>
+      <div class="aviso" id="avisoInicio" role="alert"></div>
+    </main>
+    <footer>
+      <label class="btn" id="btnFoto">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Hacer la foto
+        <input type="file" accept="image/*" capture="environment" data-fotos aria-label="Hacer una foto a tu carta">
+      </label>
+      <div class="fila">
+        <label class="btn2">Elegir de la galería<input type="file" accept="image/*" multiple data-fotos aria-label="Elegir fotos de la galería"></label>
+        <button type="button" class="btn2" data-abrir="texto">Pegar el texto</button>
+      </div>
+      <p class="nota">La primera, gratis · sin registrarte</p>
+    </footer>
+  </section>
+
+  <!-- 1b · Fotos elegidas -->
+  <section class="pantalla" id="p-fotos" aria-labelledby="t-fotos">
+    <main>
+      <h1 class="medio" id="t-fotos">¿Tiene más páginas?</h1>
+      <p class="sub">Añade una foto por cada página de tu carta.</p>
+      <div class="fotos" id="fotos"></div>
+      <div class="aviso" id="avisoFotos" role="alert"></div>
+    </main>
+    <footer>
+      <button type="button" class="btn" id="btnLeer">Leer mi carta</button>
+      <button type="button" class="enlace" style="justify-content:center" data-ir="inicio">Empezar de nuevo</button>
+    </footer>
+  </section>
+
+  <!-- 2 · Leyendo -->
+  <section class="pantalla" id="p-leyendo" aria-labelledby="t-leyendo" aria-live="polite">
+    <main class="leyendo">
+      <div class="hojita"><img id="hojitaImg" alt=""><div class="escaner"></div></div>
+      <h1 class="medio" id="t-leyendo" style="margin-top:40px">Leyendo tu carta…</h1>
+      <p class="sub">Unos 15 segundos. No cierres esta página.</p>
+      <div class="barra"><div id="barra"></div></div>
+      <ul class="pasos">
+        <li id="l1"><span class="ico"><span class="punto"></span><svg class="ok" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>Platos y precios, tal como los tienes</li>
+        <li id="l2"><span class="ico"><span class="punto"></span><svg class="ok" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span>Secciones en orden</li>
+        <li id="l3"><span class="ico"><span class="punto"></span><svg class="ok" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></span><span id="l3t">Componiendo tu hoja</span></li>
+      </ul>
+    </main>
+  </section>
+
+  <!-- 3 · Su carta / 4 · En su portamenú (misma pantalla, dos vistas) -->
+  <section class="pantalla" id="p-carta" aria-labelledby="t-carta">
+    <div class="cabeza">
+      <h1 class="medio" id="t-carta">Tu carta.</h1>
+      <span class="paso" id="infoPag"></span>
+    </div>
+    <p class="sub" id="subCarta" style="padding:0 20px" hidden></p>
+    <div class="lienzo" id="lienzo">
+      <div class="escala cargando" id="escala"></div>
+    </div>
+    <footer>
+      <div class="aviso" id="avisoCarta" role="alert" style="margin:0"></div>
+      <div class="estilos" id="estilos" role="group" aria-label="Estilo de la carta"></div>
+      <div id="emailCaja" hidden>
+        <label class="campo">Tu email, para enviarte una copia
+          <input type="email" id="email" inputmode="email" autocomplete="email" placeholder="nombre@turestaurante.es">
+        </label>
+      </div>
+      <div class="fila" id="accionesCarta">
+        <button type="button" class="btn2" style="flex:0 0 112px;height:56px" data-abrir="ajustes">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+          Ajustes
+        </button>
+        <button type="button" class="btn" id="btnPortamenu">Verla en mi portamenú</button>
+      </div>
+      <button type="button" class="btn" id="btnDescargar" hidden><span class="spin"></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span id="txtDescargar">Descargar para imprimir</span>
+      </button>
+      <div class="fila" id="enlacesPm" style="justify-content:space-between" hidden>
+        <button type="button" class="enlace" id="volverCarta">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          Cambiar estilo
+        </button>
+        <a class="enlace" id="verEn3D" href="#">Verla en 3D</a>
+      </div>
+    </footer>
+  </section>
+
+  <!-- 5 · Lista -->
+  <section class="pantalla" id="p-lista" aria-labelledby="t-lista">
+    <main>
+      <div class="check"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <h1 id="t-lista" style="margin-top:20px">Tu carta está lista.</h1>
+      <p class="intro" id="listaIntro">Ya tienes el PDF en tu móvil y te hemos enviado una copia por email.</p>
+      <div class="lista-pasos" id="listaPasos"></div>
+    </main>
+    <footer>
+      <div class="fila">
+        <a class="btn" id="abrirPdf" href="#" target="_blank" rel="noopener" style="flex:1">Abrir el PDF</a>
+        <button type="button" class="btn2" style="height:56px" data-ir="carta">Cambiar algo</button>
+      </div>
+      <div class="caja">
+        <b>¿Cambias precios o platos a menudo?</b>
+        <span>Rehaz tu carta cuando quieras, desde 9,90 € al mes. <a href="/#precios" target="_blank" rel="noopener">Ver cómo</a></span>
+      </div>
+      <div class="firma">Hecha con Carta Rápida, de Kartia</div>
+    </footer>
+  </section>
+</div>
+
+<!-- Ajustes -->
+<div class="velo" id="v-ajustes" role="dialog" aria-modal="true" aria-labelledby="t-ajustes">
+  <div class="hoja-ajustes">
+    <h2 id="t-ajustes">Ajustes</h2>
+    <label class="campo">Nombre del restaurante<input id="aNombre" autocomplete="organization" maxlength="60"></label>
+    <label class="campo">Frase debajo del nombre (opcional)<input id="aSub" maxlength="90" placeholder="Cocina de mercado"></label>
+    <label class="interruptor" id="aLogoFila" hidden>Poner mi logo en la cabecera<input type="checkbox" id="aLogo" checked></label>
+    <button type="button" class="btn" data-cerrar>Listo</button>
+  </div>
+</div>
+
+<!-- Pegar el texto -->
+<div class="velo" id="v-texto" role="dialog" aria-modal="true" aria-labelledby="t-texto">
+  <div class="hoja-ajustes">
+    <h2 id="t-texto">Pega tu carta</h2>
+    <label class="campo">Platos y precios, como los tengas<textarea id="texto" placeholder="ENTRANTES&#10;Croquetas caseras 9&#10;…"></textarea></label>
+    <button type="button" class="btn" id="btnLeerTexto">Leer mi carta</button>
+    <button type="button" class="enlace" style="justify-content:center" data-cerrar>Cancelar</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const CODIGO = (location.pathname.match(/\/presupuesto\/([A-Za-z0-9_-]{16,40})/) || [])[1] || '';
+  const MAX_DIM = 1600, CALIDAD = 0.85, MAX_FOTOS = 8;
+  // Estilos de la versión gratis, de los más sobrios a los más informales
+  const ESTILOS = [['mantel', 'Mantel'], ['sobremesa', 'Sobremesa'], ['autor', 'Autor'], ['brasserie', 'Brasserie'], ['noche', 'Medianoche'], ['editorial', 'Editorial'], ['deco', 'Déco'], ['trattoria', 'Trattoria'], ['gaceta', 'Gaceta'], ['barra', 'Barra'], ['ticket', 'Ticket'], ['bloque', 'Bloque'], ['pizarra', 'Pizarra']];
+  const PAGINA_MM = { a4: [210, 297], slim: [140, 297], cuadrado: [210, 210], elastico: [210, 297] };
+  const MM = 96 / 25.4;
+
+  const estado = { p: null, fotos: [], carta: null, estilo: 'mantel', logoOscuro: null, usarLogo: true, vista: 'carta', pdfUrl: null, info: null };
+
+  // ── Pantallas ──
+  function ir(nombre) {
+    document.querySelectorAll('.pantalla').forEach(s => s.classList.toggle('on', s.id === 'p-' + nombre));
+    const pasos = { inicio: '', fotos: '', leyendo: 'Paso 2 de 3', carta: 'Paso 3 de 3', lista: '' };
+    $('paso').textContent = pasos[nombre] || '';
+    $('paso').hidden = !pasos[nombre];
+    $('volverVisor').hidden = !!pasos[nombre] || !estado.p;
+    window.scrollTo(0, 0);
+    if (nombre === 'carta') pintarVista('carta');
+  }
+  document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => {
+    if (b.dataset.ir === 'inicio') { estado.fotos = []; pintarFotos(); }
+    ir(b.dataset.ir);
+  });
+  function aviso(id, html) { const a = $(id); a.innerHTML = html || ''; a.classList.toggle('on', !!html); if (html) a.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+  // ── La propuesta ──
+  async function cargarPropuesta() {
+    if (!CODIGO) return sinPropuesta();
+    try {
+      const r = await fetch('/api/presupuesto/' + CODIGO);
+      if (!r.ok) return sinPropuesta();
+      const p = await r.json();
+      estado.p = p;
+      document.documentElement.style.setProperty('--tapa', p.color || '#2B2B2B');
+      $('tapa').classList.add(p.formato === 'slim' ? 'slim' : p.formato === 'cuadrado' ? 'cuadrado' : 'a4');
+      $('material').textContent = [p.material, p.sistemaNombre].filter(Boolean).join(', ') || 'Tu portamenú Kartia';
+      $('hojaTxt').textContent = p.hoja;
+      $('volverVisor').href = $('verEn3D').href = p.visor;
+      $('volverVisor').hidden = false;
+      $('aNombre').value = p.nombre || '';
+      if (p.logo) cargarLogo();
+    } catch (e) { sinPropuesta(); }
+  }
+  function sinPropuesta() {
+    $('hojaTxt').textContent = 'Hojas A4 · 21 × 29,7 cm';
+    estado.p = null;
+    aviso('avisoInicio', 'No encontramos tu propuesta. Puedes hacer tu carta igualmente en <a href="/">Carta Rápida</a>.');
+  }
+
+  // El logo llega en blanco (va grabado en la tapa). Para la hoja, que se imprime en papel blanco, se pasa a tinta oscura.
+  function cargarLogo() {
+    const img = new Image();
+    img.onload = () => {
+      const t = $('tapaLogo'); t.src = img.src; t.hidden = false;
+      try {
+        const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+        const d = cx.getImageData(0, 0, w, h), px = d.data;
+        let x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (let i = 0; i < px.length; i += 4) {
+          const a = px[i + 3];
+          px[i] = px[i + 1] = px[i + 2] = 17;
+          if (a > 24) { const p = i / 4, x = p % w, y = (p - x) / w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        }
+        if (x1 < 0) return;
+        cx.putImageData(d, 0, 0);
+        const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+        out.getContext('2d').drawImage(cv, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+        estado.logoOscuro = out.toDataURL('image/png');
+        $('aLogoFila').hidden = false;
+      } catch (e) {}
+    };
+    img.src = '/api/presupuesto/' + CODIGO + '/logo.png';
+  }
+
+  // ── Fotos ──
+  function comprimir(file) {
+    return new Promise((ok, ko) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        let w = img.naturalWidth, h = img.naturalHeight;
+        const k = Math.min(1, MAX_DIM / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        cv.toBlob(b => b ? ok({ blob: b, url: URL.createObjectURL(b) }) : ko(new Error('foto')), 'image/jpeg', CALIDAD);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('foto')); };
+      img.src = url;
+    });
+  }
+  document.addEventListener('change', async e => {
+    const inp = e.target;
+    if (!inp.matches('input[data-fotos]') || !inp.files.length) return;
+    const lista = [...inp.files].slice(0, MAX_FOTOS - estado.fotos.length);
+    inp.value = '';
+    for (const f of lista) {
+      try { estado.fotos.push(await comprimir(f)); }
+      catch (err) { aviso(estado.fotos.length ? 'avisoFotos' : 'avisoInicio', 'No hemos podido abrir esa imagen. Prueba con otra foto (JPG o PNG).'); }
+    }
+    if (estado.fotos.length) { pintarFotos(); ir('fotos'); }
+  });
+  function pintarFotos() {
+    const c = $('fotos');
+    c.innerHTML = '';
+    estado.fotos.forEach((f, i) => {
+      const d = document.createElement('div'); d.className = 'foto';
+      d.innerHTML = `<img alt="Página ${i + 1}"><span>${i + 1}</span><button type="button" aria-label="Quitar la página ${i + 1}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+      d.querySelector('img').src = f.url;
+      d.querySelector('button').onclick = () => { estado.fotos.splice(i, 1); if (!estado.fotos.length) return ir('inicio'); pintarFotos(); };
+      c.appendChild(d);
+    });
+    if (estado.fotos.length < MAX_FOTOS) {
+      const a = document.createElement('label'); a.className = 'anadir';
+      a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Otra página<input type="file" accept="image/*" capture="environment" data-fotos aria-label="Añadir otra página">';
+      c.appendChild(a);
+    }
+    $('t-fotos').textContent = estado.fotos.length > 1 ? `${estado.fotos.length} páginas. ¿Alguna más?` : '¿Tiene más páginas?';
+  }
+
+  // ── Leer la carta ──
+  let reloj = null;
+  function progreso(on) {
+    clearInterval(reloj);
+    const b = $('barra'); ['l1', 'l2', 'l3'].forEach(id => $(id).classList.remove('hecho'));
+    if (!on) { b.style.width = '0'; return; }
+    const t0 = Date.now(), total = estado.fotos.length > 1 ? 26000 : 16000;
+    reloj = setInterval(() => {
+      const r = Math.min(0.94, (Date.now() - t0) / total);
+      b.style.width = (r * 100).toFixed(1) + '%';
+      if (r > 0.35) $('l1').classList.add('hecho');
+      if (r > 0.7) $('l2').classList.add('hecho');
+    }, 300);
+  }
+  async function leer(texto) {
+    const fd = new FormData();
+    estado.fotos.forEach((f, i) => fd.append('foto_' + i, f.blob, `pagina-${i + 1}.jpg`));
+    if (texto) fd.append('texto', texto);
+    fd.append('descripciones', 'no');
+    fd.append('neuromarketing', 'si');
+    fd.append('idioma', 'es');
+    fd.append('estilo', estado.estilo);
+    fd.append('nombre', $('aNombre').value.trim());
+    fd.append('presupuesto', CODIGO);
+    $('hojitaImg').src = estado.fotos[0] ? estado.fotos[0].url : '';
+    $('hojitaImg').hidden = !estado.fotos[0];
+    const enQue = { a4: 'hoja A4', slim: 'hoja A4 slim', cuadrado: 'hoja cuadrada', elastico: 'cuadernillo' };
+    $('l3t').textContent = 'Componiendo en ' + enQue[formato()];
+    ir('leyendo'); progreso(true);
+    const vuelta = estado.fotos.length ? 'fotos' : 'inicio';
+    try {
+      const r = await fetch('/procesar', { method: 'POST', body: fd });
+      const d = await r.json().catch(() => ({ ok: false, error: 'El servidor ha tardado demasiado. Inténtalo de nuevo.' }));
+      progreso(false);
+      if (!d.ok) {
+        ir(vuelta);
+        const extra = d.pro ? ' <a href="/#precios" target="_blank" rel="noopener">Ver Carta Rápida Pro</a>' : '';
+        return aviso(vuelta === 'fotos' ? 'avisoFotos' : 'avisoInicio', (d.error || 'No hemos podido leer la carta. Inténtalo de nuevo.') + extra);
+      }
+      estado.carta = d.carta;
+      if (!$('aNombre').value.trim()) $('aNombre').value = d.carta.nombre_restaurante || '';
+      $('aSub').value = d.carta.subtitulo || '';
+      ['l1', 'l2', 'l3'].forEach(id => $(id).classList.add('hecho')); $('barra').style.width = '100%';
+      setTimeout(() => ir('carta'), 350);
+    } catch (e) {
+      progreso(false); ir(vuelta);
+      aviso(vuelta === 'fotos' ? 'avisoFotos' : 'avisoInicio', 'Sin conexión. Comprueba tu internet e inténtalo de nuevo.');
+    }
+  }
+  $('btnLeer').onclick = () => { aviso('avisoFotos', ''); leer(''); };
+  $('btnLeerTexto').onclick = () => {
+    const t = $('texto').value.trim();
+    if (!t) return $('texto').focus();
+    cerrarVelos(); estado.fotos = []; aviso('avisoInicio', ''); leer(t);
+  };
+
+  // ── Vista previa: el mismo motor y estilos que el PDF ──
+  const vista = { f: null, lista: false, id: 0, ancho: 794, alto: 1123 };
+  function cartaFinal() {
+    const c = JSON.parse(JSON.stringify(estado.carta));
+    const n = $('aNombre').value.trim(), s = $('aSub').value.trim();
+    if (n) c.nombre_restaurante = n;
+    c.subtitulo = s;
+    return c;
+  }
+  const logoFinal = () => estado.usarLogo && estado.logoOscuro ? estado.logoOscuro : null;
+  const formato = () => estado.p ? estado.p.formato : 'a4';
+  function preparar() {
+    if (vista.f) return;
+    const f = document.createElement('iframe');
+    f.title = 'Vista previa de tu carta'; f.src = '/carta/vista.html'; f.tabIndex = -1; f.setAttribute('scrolling', 'no');
+    // El iframe no se mueve nunca de sitio (moverlo lo recargaría): la «ventana» que lo recorta cambia de tamaño
+    const v = document.createElement('div'); v.className = 'ventana'; v.appendChild(f);
+    vista.f = f; $('escala').appendChild(v);
+  }
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.tipo === 'vista-lista') { vista.lista = true; componer(); }
+    if (e.data.tipo === 'compuesta' && e.data.id === vista.id) {
+      vista.ancho = e.data.ancho; vista.alto = e.data.alto; estado.info = e.data.info;
+      if (e.data.info) $('infoPag').textContent = e.data.info.paginas > 1 ? `${e.data.info.paginas} páginas` : '1 página';
+      ajustar(); $('escala').classList.remove('cargando');
+    }
+  });
+  function componer() {
+    if (!vista.f || !vista.lista || !estado.carta) return;
+    vista.id++;
+    $('escala').classList.add('cargando');
+    vista.f.contentWindow.postMessage({ tipo: 'componer', id: vista.id, carta: cartaFinal(), estilo: estado.estilo, logo: logoFinal(), credito: true, formato: formato() }, location.origin);
+  }
+  // Vista «carta»: todas las páginas, al ancho del móvil. Vista «portamenú»: la primera página dentro de la tapa.
+  function ajustar() {
+    const esc = $('escala'), f = vista.f;
+    if (!f) return;
+    const disponible = Math.min(440, $('lienzo').clientWidth - 40);
+    const [mmW, mmH] = PAGINA_MM[formato()] || PAGINA_MM.a4;
+    const pagW = mmW * MM, pagH = mmH * MM;
+    f.style.width = vista.ancho + 'px'; f.style.height = vista.alto + 'px';
+    esc.querySelectorAll('.esquina').forEach(x => x.remove());
+    if (estado.vista === 'portamenu') {
+      // que la tapa entera quepa en pantalla, encima de los botones
+      const pie = document.querySelector('#p-carta footer').offsetHeight;
+      const alto = window.innerHeight - $('lienzo').getBoundingClientRect().top - window.scrollY - pie - 36;
+      const borde = Math.round(disponible * 0.065);
+      const k = Math.max(0.18, Math.min((disponible - borde * 2) / pagW, (alto - borde * 2) / pagH));
+      const w = Math.round(pagW * k), h = Math.round(pagH * k);
+      esc.className = 'escala marco';
+      esc.style.width = (w + borde * 2) + 'px'; esc.style.height = (h + borde * 2) + 'px';
+      esc.querySelector('.ventana').style.cssText = `left:${borde}px;top:${borde}px;width:${w}px;height:${h}px`;
+      f.style.transform = `scale(${k})`;
+      // las hojas de su sistema: esquinas, si las lleva
+      if (estado.p && /esquin/.test(estado.p.sistema)) {
+        const tr = { tl: 'M0 0h34L0 34z', tr: 'M34 0v34L0 0z', bl: 'M0 34V0l34 34z', br: 'M34 34H0L34 0z' };
+        for (const [pos, d] of Object.entries(tr)) {
+          const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          s.setAttribute('viewBox', '0 0 34 34'); s.setAttribute('aria-hidden', 'true'); s.classList.add('esquina');
+          s.style.width = Math.round(w * 0.12) + 'px'; s.style.height = Math.round(w * 0.12) + 'px';
+          s.style[pos[0] === 't' ? 'top' : 'bottom'] = borde + 'px'; s.style[pos[1] === 'l' ? 'left' : 'right'] = borde + 'px';
+          s.innerHTML = `<path d="${d}" fill="var(--tapa)"/>`;
+          esc.appendChild(s);
+        }
+      }
+    } else {
+      const k = Math.min(1, disponible / vista.ancho);
+      esc.className = 'escala';
+      f.style.transform = `scale(${k})`;
+      esc.style.width = Math.floor(vista.ancho * k) + 'px'; esc.style.height = Math.ceil(vista.alto * k) + 'px';
+      esc.querySelector('.ventana').style.cssText = `width:${esc.style.width};height:${esc.style.height}`;
+    }
+  }
+  window.addEventListener('resize', ajustar);
+
+  function pintarVista(modo) {
+    estado.vista = modo;
+    preparar();
+    const enPm = modo === 'portamenu';
+    $('t-carta').textContent = enPm ? 'Así queda en tu portamenú.' : 'Tu carta.';
+    $('subCarta').hidden = !enPm;
+    $('subCarta').textContent = estado.p ? [estado.p.material, estado.p.sistemaNombre, { a4: 'hoja A4', slim: 'hoja A4 slim', cuadrado: 'hoja cuadrada', elastico: 'cuadernillo A4' }[formato()]].filter(Boolean).join(' · ') : '';
+    $('infoPag').hidden = enPm;
+    $('estilos').hidden = enPm;
+    $('accionesCarta').hidden = enPm;
+    $('btnDescargar').hidden = !enPm;
+    $('enlacesPm').hidden = !enPm;
+    $('verEn3D').hidden = !estado.p;
+    $('emailCaja').hidden = !enPm;
+    aviso('avisoCarta', '');
+    if (vista.lista) componer(); else ajustar();
+    requestAnimationFrame(ajustar);
+  }
+  $('btnPortamenu').onclick = () => { pintarVista('portamenu'); window.scrollTo(0, 0); };
+  $('volverCarta').onclick = () => { pintarVista('carta'); window.scrollTo(0, 0); };
+
+  // ── Estilos ──
+  ESTILOS.forEach(([k, n]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = n; b.dataset.e = k;
+    b.setAttribute('aria-pressed', String(k === estado.estilo));
+    if (k === estado.estilo) b.classList.add('on');
+    b.onclick = () => {
+      estado.estilo = k;
+      document.querySelectorAll('#estilos button').forEach(x => { const on = x.dataset.e === k; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      componer();
+    };
+    $('estilos').appendChild(b);
+  });
+
+  // ── Ajustes y hojas ──
+  function cerrarVelos() { document.querySelectorAll('.velo').forEach(v => v.classList.remove('on')); }
+  document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { $('v-' + b.dataset.abrir).classList.add('on'); });
+  document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => { cerrarVelos(); if (estado.carta) componer(); });
+  document.querySelectorAll('.velo').forEach(v => v.addEventListener('click', e => { if (e.target === v) { cerrarVelos(); if (estado.carta) componer(); } }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVelos(); });
+  $('aLogo').onchange = () => { estado.usarLogo = $('aLogo').checked; };
+
+  // ── Descargar ──
+  let descargando = false;
+  $('btnDescargar').onclick = async () => {
+    if (descargando) return;
+    const email = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { aviso('avisoCarta', 'Escribe tu email para enviarte una copia de la carta.'); return $('email').focus(); }
+    descargando = true;
+    const btn = $('btnDescargar'); btn.classList.add('trabajando'); btn.disabled = true; $('txtDescargar').textContent = 'Preparando tu PDF…';
+    try {
+      const r = await fetch('/pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ carta: cartaFinal(), estilo: estado.estilo, logo: logoFinal(), email, formato: formato(), presupuesto: CODIGO }) });
+      const tipo = r.headers.get('Content-Type') || '';
+      if (!r.ok || !tipo.includes('pdf')) {
+        let d = {}; try { d = await r.json(); } catch (e) {}
+        if (d.enviado) { listo(null, d.email); return; }
+        throw new Error(d.error || 'No hemos podido generar el PDF. Inténtalo de nuevo.');
+      }
+      const blob = await r.blob();
+      if (estado.pdfUrl) URL.revokeObjectURL(estado.pdfUrl);
+      estado.pdfUrl = URL.createObjectURL(blob);
+      const nombre = (r.headers.get('Content-Disposition') || '').match(/filename="([^"]+)"/);
+      const a = document.createElement('a'); a.href = estado.pdfUrl; a.download = nombre ? nombre[1] : 'carta.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+      listo(estado.pdfUrl, email);
+    } catch (e) {
+      aviso('avisoCarta', e.message);
+    } finally {
+      descargando = false; btn.classList.remove('trabajando'); btn.disabled = false; $('txtDescargar').textContent = 'Descargar para imprimir';
+    }
+  };
+  function listo(url, email) {
+    const f = formato();
+    $('listaIntro').textContent = url ? `Ya tienes el PDF en tu móvil y te hemos enviado una copia a ${email}.` : `Te la hemos enviado a ${email}. Revisa también el correo no deseado.`;
+    $('abrirPdf').hidden = !url; if (url) $('abrirPdf').href = url;
+    const papel = f === 'elastico' ? ['Imprímela en <b>papel A3 blanco</b>, a doble cara y volteando por el borde corto.', 'Dobla cada hoja por el centro y mételas en orden.', 'Pasa el elástico por el centro de tu portamenú.']
+      : f === 'slim' ? ['Pide en imprenta hojas de <b>14 × 29,7 cm</b>, o imprímela en un folio blanco y corta el sobrante.', 'En casa, elige <b>«tamaño real»</b> en la impresora, no «ajustar a la página».', 'Colócala en tu portamenú.']
+      : f === 'cuadrado' ? ['Pide en imprenta hojas de <b>21 × 21 cm</b>, o imprímela en un folio blanco y corta el sobrante.', 'En casa, elige <b>«tamaño real»</b> en la impresora, no «ajustar a la página».', 'Colócala en tu portamenú.']
+      : ['Imprímela en <b>papel A4 blanco</b>, a doble cara si tiene dos páginas.', 'Elige <b>«tamaño real»</b> en la impresora, no «ajustar a la página».', estado.p && /esquin/.test(estado.p.sistema) ? 'Métela en las esquinas de tu portamenú.' : 'Colócala en tu portamenú.'];
+    $('listaPasos').innerHTML = papel.map((t, i) => `<div><b class="n">${i + 1}</b><span>${t}</span></div>`).join('');
+    ir('lista');
+  }
+
+  cargarPropuesta();
+})();
+</script>
+</body>
+</html>
