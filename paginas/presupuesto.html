@@ -27,6 +27,54 @@ header{height:56px;padding:0 20px;display:flex;align-items:center;justify-conten
 .paso{font-size:13px;color:var(--gris)}
 .pantalla{flex:1;display:none;flex-direction:column}
 .pantalla.on{display:flex}
+.carta-layout{flex:1;display:flex;flex-direction:column}
+.panel{padding:8px 20px 24px;display:flex;flex-direction:column}
+.bloque{padding:20px 0;border-top:1px solid var(--linea);display:flex;flex-direction:column;gap:12px}
+.bloque h2{margin:0;font-family:var(--titular);font-weight:800;font-size:19px;letter-spacing:-.025em;display:flex;align-items:baseline;gap:8px}
+.bloque h2 span{font-family:var(--texto);font-weight:500;font-size:13px;letter-spacing:0;color:var(--gris)}
+.atajos{display:flex;gap:8px;overflow-x:auto;padding:12px 20px 0;scrollbar-width:none}
+.atajos::-webkit-scrollbar{display:none}
+.atajos a{flex:none;font-size:14px;font-weight:500;text-decoration:none;border:1px solid var(--borde);border-radius:18px;padding:9px 14px;white-space:nowrap}
+.bloque{scroll-margin-top:12px}
+.mini{margin:0;font-size:13px;line-height:1.45;color:var(--gris)}
+.rejilla-estilos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rejilla-estilos button{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:13px;font-weight:500}
+.rejilla-estilos img{width:100%;height:auto;aspect-ratio:260/368;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px var(--linea);display:block;background:var(--suave)}
+.rejilla-estilos button.on img{box-shadow:0 0 0 2px var(--tinta)}
+.rejilla-estilos button.on span{font-weight:700}
+.colores{display:flex;flex-wrap:wrap;gap:10px}
+.colores button{width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;padding:0;position:relative;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.colores button.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px var(--tinta)}
+.colores .sin{background:conic-gradient(#fff 0 25%,#ddd 0 50%,#fff 0 75%,#ddd 0)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--borde);background:#fff;border-radius:18px;padding:8px 12px;font-size:13px;cursor:pointer}
+.spin.oscuro{border-color:rgba(0,0,0,.15);border-top-color:var(--tinta)}
+.btn2.trabajando .spin{display:block}
+.hoja-ajustes.ancha{max-width:560px}
+.ed-sec{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid var(--linea)}
+.ed-sec>input{font-family:var(--titular);font-weight:800;font-size:17px;border:0;border-bottom:1px dashed var(--borde);padding:6px 0;width:100%}
+.ed-pl{display:grid;grid-template-columns:1fr 78px 40px;gap:8px;align-items:center}
+.ed-pl input{font:inherit;font-size:16px;border:1px solid var(--borde);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+.ed-pl input.pr{text-align:right}
+.ed-pl button,.ed-mas{border:0;background:none;cursor:pointer;min-height:44px;color:var(--gris)}
+.ed-mas{align-self:flex-start;font-size:14px;font-weight:600;color:var(--tinta);padding:0}
+@media (min-width:900px){
+  .app{max-width:1180px}
+  header{padding:0 32px}
+  .pantalla:not(#p-carta){width:100%;max-width:480px;margin:0 auto}
+  .carta-layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:48px;padding:0 32px;align-items:start}
+  .col-vista{position:sticky;top:0}
+  .cabeza{padding:24px 0 0}
+  .lienzo{padding:16px 0 32px}
+  .panel{padding:16px 0 32px}
+  .bloque:first-child{border-top:0}
+  #p-carta footer{width:400px;margin-left:auto;margin-right:32px;box-shadow:none;padding-left:0;padding-right:0}
+  #p-carta.pm .carta-layout{grid-template-columns:1fr}
+  .atajos{display:none}
+  #p-carta.pm .cabeza{justify-content:center}
+  #p-carta.pm #subCarta{text-align:center}
+  #p-carta.pm footer{margin:0 auto;width:440px}
+}
 #p-carta footer{position:sticky;bottom:0;z-index:5;box-shadow:0 -1px 0 var(--linea)}
 main{flex:1;padding:22px 20px 0;display:flex;flex-direction:column}
 footer{background:#fff;padding:14px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
@@ -196,31 +244,70 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
     </main>
   </section>
 
-  <!-- 3 · Su carta / 4 · En su portamenú (misma pantalla, dos vistas) -->
+  <!-- 3 · Su carta (con todas las opciones a la vista) / 4 · En su portamenú -->
   <section class="pantalla" id="p-carta" aria-labelledby="t-carta">
-    <div class="cabeza">
-      <h1 class="medio" id="t-carta">Tu carta.</h1>
-      <span class="paso" id="infoPag"></span>
-    </div>
-    <p class="sub" id="subCarta" style="padding:0 20px" hidden></p>
-    <div class="lienzo" id="lienzo">
-      <div class="escala cargando" id="escala"></div>
+    <div class="carta-layout">
+      <div class="col-vista">
+        <div class="cabeza">
+          <h1 class="medio" id="t-carta">Tu carta.</h1>
+          <span class="paso" id="infoPag"></span>
+        </div>
+        <p class="sub" id="subCarta" style="padding:0 20px" hidden></p>
+        <nav class="atajos" id="atajos" aria-label="Personaliza tu carta">
+          <a href="#b-estilo">Estilo</a><a href="#b-color">Color</a><a href="#b-cabecera">Nombre y logo</a><a href="#b-platos">Platos y precios</a><a href="#b-cambio">Pide un cambio</a>
+        </nav>
+        <div class="lienzo" id="lienzo">
+          <div class="escala cargando" id="escala"></div>
+        </div>
+      </div>
+      <aside class="panel" id="panel" aria-label="Opciones de tu carta">
+        <section class="bloque" id="b-estilo">
+          <h2>Estilo <span id="nEstilos"></span></h2>
+          <div class="rejilla-estilos" id="estilos" role="group" aria-label="Estilo de la carta"></div>
+        </section>
+        <section class="bloque" id="b-color">
+          <h2>Color</h2>
+          <div class="colores" id="colores" role="group" aria-label="Color de la carta"></div>
+          <p class="mini" id="notaColor">El primero es el de tu portamenú.</p>
+        </section>
+        <section class="bloque" id="b-cabecera">
+          <h2>Cabecera</h2>
+          <label class="campo">Nombre del restaurante<input id="aNombre" autocomplete="organization" maxlength="60"></label>
+          <label class="campo">Frase debajo del nombre (opcional)<input id="aSub" maxlength="90" placeholder="Cocina de mercado"></label>
+          <label class="interruptor" id="aLogoFila" hidden>Poner el logo de mi portamenú<input type="checkbox" id="aLogo" checked></label>
+        </section>
+        <section class="bloque" id="b-platos">
+          <h2>Platos y precios</h2>
+          <p class="mini" style="margin-top:0">Revísalos antes de imprimir: los hemos leído de tu foto.</p>
+          <button type="button" class="btn2" data-abrir="platos" style="flex:none;width:100%">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+            Revisar platos y precios
+          </button>
+        </section>
+        <section class="bloque" id="b-cambio">
+          <h2>Pide un cambio</h2>
+          <label class="campo"><span class="sr">Qué quieres cambiar</span>
+            <textarea id="cambio" rows="3" maxlength="600" placeholder="Ej.: tradúcela al inglés · pon los postres al final · quita la sección de cafés"></textarea>
+          </label>
+          <div class="chips" id="ideas">
+            <button type="button">Tradúcela al inglés</button>
+            <button type="button">Pon los postres al final</button>
+            <button type="button">Quita la sección de bebidas</button>
+          </div>
+          <button type="button" class="btn2" id="btnCambio" style="flex:none;width:100%"><span class="spin oscuro"></span>Aplicar el cambio</button>
+          <p class="mini" id="cambiosQuedan">Tienes 3 cambios gratis.</p>
+          <div class="aviso" id="avisoCambio" role="alert" style="margin-top:0"></div>
+        </section>
+      </aside>
     </div>
     <footer>
       <div class="aviso" id="avisoCarta" role="alert" style="margin:0"></div>
-      <div class="estilos" id="estilos" role="group" aria-label="Estilo de la carta"></div>
       <div id="emailCaja" hidden>
         <label class="campo">Tu email, para enviarte una copia
           <input type="email" id="email" inputmode="email" autocomplete="email" placeholder="nombre@turestaurante.es">
         </label>
       </div>
-      <div class="fila" id="accionesCarta">
-        <button type="button" class="btn2" style="flex:0 0 112px;height:56px" data-abrir="ajustes">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-          Ajustes
-        </button>
-        <button type="button" class="btn" id="btnPortamenu">Verla en mi portamenú</button>
-      </div>
+      <button type="button" class="btn" id="btnPortamenu">Verla en mi portamenú</button>
       <button type="button" class="btn" id="btnDescargar" hidden><span class="spin"></span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
         <span id="txtDescargar">Descargar para imprimir</span>
@@ -228,7 +315,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
       <div class="fila" id="enlacesPm" style="justify-content:space-between" hidden>
         <button type="button" class="enlace" id="volverCarta">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-          Cambiar estilo
+          Cambiar algo
         </button>
         <a class="enlace" id="verEn3D" href="#">Verla en 3D</a>
       </div>
@@ -257,14 +344,15 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
   </section>
 </div>
 
-<!-- Ajustes -->
-<div class="velo" id="v-ajustes" role="dialog" aria-modal="true" aria-labelledby="t-ajustes">
-  <div class="hoja-ajustes">
-    <h2 id="t-ajustes">Ajustes</h2>
-    <label class="campo">Nombre del restaurante<input id="aNombre" autocomplete="organization" maxlength="60"></label>
-    <label class="campo">Frase debajo del nombre (opcional)<input id="aSub" maxlength="90" placeholder="Cocina de mercado"></label>
-    <label class="interruptor" id="aLogoFila" hidden>Poner mi logo en la cabecera<input type="checkbox" id="aLogo" checked></label>
-    <button type="button" class="btn" data-cerrar>Listo</button>
+<!-- Platos y precios -->
+<div class="velo" id="v-platos" role="dialog" aria-modal="true" aria-labelledby="t-platos">
+  <div class="hoja-ajustes ancha">
+    <h2 id="t-platos">Platos y precios</h2>
+    <div id="editor"></div>
+    <div class="fila" style="position:sticky;bottom:-20px;background:#fff;padding:12px 0 4px">
+      <button type="button" class="btn2" data-cerrar style="flex:0 0 110px;height:56px">Cancelar</button>
+      <button type="button" class="btn" id="guardarPlatos">Guardar</button>
+    </div>
   </div>
 </div>
 
@@ -284,11 +372,14 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
   const CODIGO = (location.pathname.match(/\/presupuesto\/([A-Za-z0-9_-]{16,40})/) || [])[1] || '';
   const MAX_DIM = 1600, CALIDAD = 0.85, MAX_FOTOS = 8;
   // Estilos de la versión gratis, de los más sobrios a los más informales
-  const ESTILOS = [['mantel', 'Mantel'], ['sobremesa', 'Sobremesa'], ['autor', 'Autor'], ['brasserie', 'Brasserie'], ['noche', 'Medianoche'], ['editorial', 'Editorial'], ['deco', 'Déco'], ['trattoria', 'Trattoria'], ['gaceta', 'Gaceta'], ['barra', 'Barra'], ['ticket', 'Ticket'], ['bloque', 'Bloque'], ['pizarra', 'Pizarra']];
+  // (Medianoche no está: es una hoja negra y estas cartas van en papel blanco)
+  const ESTILOS = [['mantel', 'Mantel'], ['sobremesa', 'Sobremesa'], ['autor', 'Autor'], ['brasserie', 'Brasserie'], ['editorial', 'Editorial'], ['deco', 'Déco'], ['trattoria', 'Trattoria'], ['gaceta', 'Gaceta'], ['barra', 'Barra'], ['ticket', 'Ticket'], ['bloque', 'Bloque'], ['pizarra', 'Pizarra']];
   const PAGINA_MM = { a4: [210, 297], slim: [140, 297], cuadrado: [210, 210], elastico: [210, 297] };
   const MM = 96 / 25.4;
 
-  const estado = { p: null, fotos: [], carta: null, estilo: 'mantel', logoOscuro: null, usarLogo: true, vista: 'carta', pdfUrl: null, info: null };
+  const SIN_COLOR = ['gaceta', 'bloque'];
+  const COLORES = [['#7A1F2B', 'Burdeos'], ['#1F4A3A', 'Verde botella'], ['#1D3557', 'Azul marino'], ['#B3532A', 'Teja'], ['#3A3A3A', 'Carbón']];
+  const estado = { p: null, fotos: [], carta: null, estilo: 'mantel', color: '', logoOscuro: null, usarLogo: true, vista: 'carta', pdfUrl: null, info: null, cambios: 3 };
 
   // ── Pantallas ──
   function ir(nombre) {
@@ -315,6 +406,8 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
       const p = await r.json();
       estado.p = p;
       document.documentElement.style.setProperty('--tapa', p.color || '#2B2B2B');
+      estado.color = /^#[0-9a-f]{6}$/i.test(p.color || '') ? p.color : '';
+      pintarColores();
       $('tapa').classList.add(p.formato === 'slim' ? 'slim' : p.formato === 'cuadrado' ? 'cuadrado' : 'a4');
       $('material').textContent = [p.material, p.sistemaNombre].filter(Boolean).join(', ') || 'Tu portamenú Kartia';
       $('hojaTxt').textContent = p.hoja;
@@ -467,6 +560,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
     const n = $('aNombre').value.trim(), s = $('aSub').value.trim();
     if (n) c.nombre_restaurante = n;
     c.subtitulo = s;
+    if (estado.color) c.color = estado.color; else delete c.color;
     return c;
   }
   const logoFinal = () => estado.usarLogo && estado.logoOscuro ? estado.logoOscuro : null;
@@ -498,7 +592,14 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
   function ajustar() {
     const esc = $('escala'), f = vista.f;
     if (!f) return;
-    const disponible = Math.min(440, $('lienzo').clientWidth - 40);
+    const lz = $('lienzo'), cs = getComputedStyle(lz);
+    const hueco = lz.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    let disponible = Math.min(estado.vista === 'portamenu' ? 440 : 600, hueco);
+    // En el ordenador, la primera página entera a la vista
+    if (estado.vista !== 'portamenu' && innerWidth >= 900) {
+      const [w0, h0] = PAGINA_MM[formato()] || PAGINA_MM.a4;
+      disponible = Math.min(disponible, (innerHeight - 150) * w0 / h0 * (vista.ancho / (w0 * MM)));
+    }
     const [mmW, mmH] = PAGINA_MM[formato()] || PAGINA_MM.a4;
     const pagW = mmW * MM, pagH = mmH * MM;
     f.style.width = vista.ancho + 'px'; f.style.height = vista.alto + 'px';
@@ -544,8 +645,10 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
     $('subCarta').hidden = !enPm;
     $('subCarta').textContent = estado.p ? [estado.p.material, estado.p.sistemaNombre, { a4: 'hoja A4', slim: 'hoja A4 slim', cuadrado: 'hoja cuadrada', elastico: 'cuadernillo A4' }[formato()]].filter(Boolean).join(' · ') : '';
     $('infoPag').hidden = enPm;
-    $('estilos').hidden = enPm;
-    $('accionesCarta').hidden = enPm;
+    $('panel').hidden = enPm;
+    $('atajos').hidden = enPm;
+    $('p-carta').classList.toggle('pm', enPm);
+    $('btnPortamenu').hidden = enPm;
     $('btnDescargar').hidden = !enPm;
     $('enlacesPm').hidden = !enPm;
     $('verEn3D').hidden = !estado.p;
@@ -560,24 +663,103 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
   // ── Estilos ──
   ESTILOS.forEach(([k, n]) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.textContent = n; b.dataset.e = k;
+    b.type = 'button'; b.dataset.e = k;
+    b.innerHTML = `<img src="/carta/mini-${k}.webp" alt="" loading="lazy" width="260" height="368"><span>${n}</span>`;
     b.setAttribute('aria-pressed', String(k === estado.estilo));
     if (k === estado.estilo) b.classList.add('on');
     b.onclick = () => {
       estado.estilo = k;
       document.querySelectorAll('#estilos button').forEach(x => { const on = x.dataset.e === k; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      pintarColores();
       componer();
     };
     $('estilos').appendChild(b);
   });
+  $('nEstilos').textContent = ESTILOS.length + ' estilos';
+
+  // ── Color: el de su portamenú primero ──
+  function pintarColores() {
+    const c = $('colores');
+    const lista = [...(estado.p && estado.p.color ? [[estado.p.color, 'El de tu portamenú']] : []), ...COLORES, ['', 'El del estilo']];
+    c.innerHTML = '';
+    lista.forEach(([hex, nombre]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.title = nombre; b.setAttribute('aria-label', nombre);
+      if (hex) b.style.background = hex; else b.className = 'sin';
+      const on = (estado.color || '').toLowerCase() === hex.toLowerCase();
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+      b.onclick = () => { estado.color = hex; pintarColores(); componer(); };
+      c.appendChild(b);
+    });
+    const fijo = SIN_COLOR.includes(estado.estilo);
+    c.style.opacity = fijo ? .35 : 1;
+    $('notaColor').textContent = fijo ? 'Este estilo va siempre en sus colores.' : estado.p && estado.p.color ? 'El primero es el de tu portamenú.' : 'Elige el color de los títulos y detalles.';
+  }
+  pintarColores();
+
+  // Cabecera: se ve al momento según escribe
+  let tEscribe = null;
+  ['aNombre', 'aSub'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(tEscribe); tEscribe = setTimeout(componer, 350); }));
 
   // ── Ajustes y hojas ──
   function cerrarVelos() { document.querySelectorAll('.velo').forEach(v => v.classList.remove('on')); }
-  document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { $('v-' + b.dataset.abrir).classList.add('on'); });
-  document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => { cerrarVelos(); if (estado.carta) componer(); });
-  document.querySelectorAll('.velo').forEach(v => v.addEventListener('click', e => { if (e.target === v) { cerrarVelos(); if (estado.carta) componer(); } }));
+  document.querySelectorAll('[data-abrir]').forEach(b => b.onclick = () => { if (b.dataset.abrir === 'platos') pintarEditor(); $('v-' + b.dataset.abrir).classList.add('on'); });
+  document.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = cerrarVelos);
+  document.querySelectorAll('.velo').forEach(v => v.addEventListener('click', e => { if (e.target === v) cerrarVelos(); }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarVelos(); });
-  $('aLogo').onchange = () => { estado.usarLogo = $('aLogo').checked; };
+  $('aLogo').onchange = () => { estado.usarLogo = $('aLogo').checked; componer(); };
+
+  // ── Platos y precios: se corrigen a mano ──
+  const escH = t => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  function pintarEditor() {
+    const ed = $('editor');
+    ed.innerHTML = estado.carta.secciones.map((sec, si) => `<div class="ed-sec" data-s="${si}">
+      <input value="${escH(sec.nombre)}" aria-label="Nombre de la sección" placeholder="Sección">
+      ${sec.platos.map((pl, pi) => `<div class="ed-pl" data-p="${pi}"><input class="nm" value="${escH(pl.nombre)}" aria-label="Plato"><input class="pr" value="${escH(pl.precio)}" inputmode="decimal" aria-label="Precio"><button type="button" aria-label="Quitar este plato" data-quitar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}
+      <button type="button" class="ed-mas" data-mas>+ Añadir plato</button></div>`).join('');
+  }
+  $('editor').addEventListener('click', e => {
+    const q = e.target.closest('[data-quitar]'), m = e.target.closest('[data-mas]');
+    if (q) q.closest('.ed-pl').remove();
+    if (m) {
+      const d = document.createElement('div'); d.className = 'ed-pl'; d.dataset.p = 'nuevo';
+      d.innerHTML = '<input class="nm" aria-label="Plato" placeholder="Plato"><input class="pr" inputmode="decimal" aria-label="Precio" placeholder="0"><button type="button" aria-label="Quitar este plato" data-quitar><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+      m.before(d); d.querySelector('input').focus();
+    }
+  });
+  $('guardarPlatos').onclick = () => {
+    const viejas = estado.carta.secciones;
+    estado.carta.secciones = [...$('editor').querySelectorAll('.ed-sec')].map(el => {
+      const orig = viejas[+el.dataset.s] || { platos: [] };
+      const platos = [...el.querySelectorAll('.ed-pl')].map(f => {
+        const base = f.dataset.p === 'nuevo' ? { racion: '', descripcion: '', alergenos: '', destacado: false } : orig.platos[+f.dataset.p] || {};
+        return { ...base, nombre: f.querySelector('.nm').value.trim(), precio: f.querySelector('.pr').value.trim() };
+      }).filter(pl => pl.nombre);
+      return { ...orig, nombre: el.querySelector(':scope > input').value.trim(), platos };
+    }).filter(sec => sec.platos.length);
+    cerrarVelos(); componer();
+  };
+
+  // ── Pide un cambio con tus palabras (3 gratis) ──
+  $('ideas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('cambio').value = b.textContent; $('cambio').focus(); } });
+  $('btnCambio').onclick = async () => {
+    const ajuste = $('cambio').value.trim();
+    if (!ajuste) return $('cambio').focus();
+    if (estado.cambios <= 0) return aviso('avisoCambio', 'Ya has usado los 3 cambios gratis. Puedes seguir tocando platos y precios a mano, o <a href="/#precios" target="_blank" rel="noopener">ver Carta Rápida Pro</a>.');
+    const btn = $('btnCambio'); btn.classList.add('trabajando'); btn.disabled = true; aviso('avisoCambio', '');
+    try {
+      const r = await fetch('/rehacer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ carta: cartaFinal(), ajuste }) });
+      const d = await r.json().catch(() => ({}));
+      if (!d.ok) throw new Error((d.error || 'No hemos podido aplicar el cambio. Inténtalo de nuevo.') + (d.pro ? ' <a href="/#precios" target="_blank" rel="noopener">Ver Carta Rápida Pro</a>' : ''));
+      estado.carta = d.carta; estado.cambios--;
+      if (d.carta.nombre_restaurante && !$('aNombre').value.trim()) $('aNombre').value = d.carta.nombre_restaurante;
+      $('cambio').value = '';
+      $('cambiosQuedan').textContent = estado.cambios ? `Te ${estado.cambios === 1 ? 'queda 1 cambio gratis' : `quedan ${estado.cambios} cambios gratis`}.` : 'Has usado los cambios gratis.';
+      componer();
+      if (innerWidth < 900) $('lienzo').scrollIntoView({ behavior: 'smooth' });
+    } catch (e) { aviso('avisoCambio', e.message); }
+    finally { btn.classList.remove('trabajando'); btn.disabled = false; }
+  };
 
   // ── Descargar ──
   let descargando = false;
