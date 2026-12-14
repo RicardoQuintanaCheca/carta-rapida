@@ -524,6 +524,10 @@
 .carta.fmt-slim { zoom: .8; }
 .fmt-slim .pagina { width: 175mm; height: 371.25mm; }
 .fmt-slim .cols-1 .cuerpo { grid-template-columns: minmax(0, 1fr); }
+/* Cuadrado: hoja de 210 × 210 mm, el ancho de un folio y menos alto */
+.fmt-cuadrado .pagina { height: 210mm; }
+/* En hoja baja, el nombre en vertical del Cartel tiene menos recorrido: se reduce en la misma proporción */
+.carta.fmt-cuadrado.est-cartel .cab-nombre, .carta.fmt-rs-cuadrada.est-cartel .cab-nombre { font-size: min(80pt, calc(980pt / var(--letras))); }
 .pagina.portada { justify-content: center; }
 .portada-in { zoom: 1.3; }
 .pagina.contra { justify-content: flex-end; align-items: center; padding-bottom: 26mm; }
@@ -611,6 +615,7 @@
   .carta { display: block; }
   .pagina { box-shadow: none; break-after: page; height: 296.6mm; }
   .fmt-slim .pagina { height: 370.7mm; }
+  .fmt-cuadrado .pagina { height: 209.6mm; }
   .pagina .sec, .pagina .pl { break-inside: auto; }
   .pagina { contain: strict; }
   .pagina:last-child { break-after: auto; }

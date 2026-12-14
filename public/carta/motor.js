@@ -426,14 +426,14 @@
 
     destino.innerHTML = '';
     const pliego = document.createElement('div');
-    // Formato: A4 (por defecto), A4 slim (140 × 297 mm) o cuadernillo A4 en pliegos A3 con hendido.
+    // Formato: A4 (por defecto), A4 slim (140 × 297 mm), cuadrado (210 × 210 mm) o cuadernillo A4 en pliegos A3 con hendido.
     // El slim se compone sobre una hoja proporcionalmente más grande y se reduce: así los márgenes
     // y adornos de cada estilo encogen a la vez que la hoja, y la letra se compensa con la escala.
     // «a5x2» (solo menú del día): la hoja se compone como un A4 y sale dos veces, reducida, en un folio apaisado para cortar.
     // «rs-…»: imágenes para redes sociales (cuadrada, vertical 4:5 o historia). Una columna, letra grande
     // y, si no cabe en una imagen, varias seguidas (un carrusel).
     const RS = /^rs-(cuadrada|vertical|historia)$/.test(opts.formato) ? opts.formato : null;
-    const FORMATO = RS || (['slim', 'elastico'].includes(opts.formato) || (opts.formato === 'a5x2' && M) ? opts.formato : 'a4');
+    const FORMATO = RS || (['slim', 'elastico', 'cuadrado'].includes(opts.formato) || (opts.formato === 'a5x2' && M) ? opts.formato : 'a4');
     const S = FORMATO === 'slim' ? 0.8 : FORMATO === 'a5x2' ? 0.7071 : 1;
     // en A5 se admite una letra algo menor (≈8,4 pt el plato): es una hoja que se lee de cerca
     const kMin = (RS ? 0.8 : FORMATO === 'a5x2' ? 0.76 : K_MIN) / S, kComodo = (RS ? 1 : FORMATO === 'a5x2' ? 0.78 : K_COMODO) / S;
@@ -492,6 +492,9 @@
         for (let c = 0; c < cols; c++) caps.push(h);
       });
       const r = repartir(alturas, caps);
+      // En la hoja cuadrada (baja) una sección larga puede no caber junto a otra y dejar una columna vacía
+      // antes de la última página: eso no vale como solución, se prueba con letra algo menor o una página más.
+      if (FORMATO === 'cuadrado' && numPag > 1 && r.grupos.slice(0, -cols).some(([a, b]) => a === b)) r.ratio = Math.max(r.ratio, HOLGURA + 0.01);
       return { cols, numPag, k, paginas, alturas, caps, ...r };
     }
 

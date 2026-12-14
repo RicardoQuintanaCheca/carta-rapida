@@ -228,7 +228,7 @@ function limpiarDatosCarta(b) {
     estilo: ESTILO_OK.test(b.estilo || '') ? b.estilo : 'sobremesa',
     logo,
     cabecera: b.cabecera === 'nombre' ? 'nombre' : 'logo',
-    ...(['slim', 'elastico', 'a5x2'].includes(b.formato) ? { formato: b.formato } : {})
+    ...(['slim', 'elastico', 'a5x2', 'cuadrado'].includes(b.formato) ? { formato: b.formato } : {})
   };
   const json = JSON.stringify(datos);
   if (json.length > MAX_DATOS) return { error: 'La carta o el logotipo son demasiado grandes para guardarlos.' };

@@ -305,7 +305,7 @@
   .al-nombres { display: none; font-size: 13px; color: var(--gris); margin-top: 8px; }
 
   /* Formato de la hoja */
-  .formatos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .formatos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .menu-campos { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 0 14px; }
   .etq-menu { font-weight: 700; color: var(--tinta-coral); }
   @media (max-width: 560px) { .menu-campos { grid-template-columns: minmax(0, 1fr); } }
@@ -607,7 +607,7 @@
       new ResizeObserver(escala).observe(el);
       const oir = e => {
         if (e.origin !== location.origin || e.source !== f.contentWindow || !e.data) return;
-        if (e.data.tipo === 'vista-lista') f.contentWindow.postMessage({ tipo: 'componer', id: 1, carta: d.carta, estilo: d.estilo, formato: d.formato === 'slim' ? 'slim' : 'a4', logo: d.logo && d.cabecera === 'logo' ? d.logo : null, credito: false }, location.origin);
+        if (e.data.tipo === 'vista-lista') f.contentWindow.postMessage({ tipo: 'componer', id: 1, carta: d.carta, estilo: d.estilo, formato: ['slim', 'cuadrado'].includes(d.formato) ? d.formato : 'a4', logo: d.logo && d.cabecera === 'logo' ? d.logo : null, credito: false }, location.origin);
         if (e.data.tipo === 'compuesta') { el.classList.add('lista'); removeEventListener('message', oir); }
       };
       addEventListener('message', oir);
@@ -725,6 +725,9 @@
                 <button type="button" class="formato-b" data-f="slim">
                   <svg viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="19" y="3" width="42" height="90" rx="1.5" fill="#fff"/><path d="M31 16h18M27 29h26M27 36h26M27 43h26M27 54h26M27 61h26M27 68h26M27 79h26" stroke-width="1.2" stroke-linecap="round" opacity=".45"/></svg>
                   <div><b>A4 slim</b><span>Igual de alta que un folio y más estrecha. A una columna.</span><i>14 × 29,7 cm</i></div></button>
+                <button type="button" class="formato-b" data-f="cuadrado">
+                  <svg viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="16" width="64" height="64" rx="1.5" fill="#fff"/><path d="M26 27h28M18 39h18M18 46h18M18 53h18M18 63h18M44 39h18M44 46h18M44 53h18M44 63h18" stroke-width="1.2" stroke-linecap="round" opacity=".45"/></svg>
+                  <div><b>Cuadrado</b><span>Hoja cuadrada, igual de ancha que un folio. Para portamenús cuadrados.</span><i>21 × 21 cm</i></div></button>
                 <button type="button" class="formato-b" data-f="elastico">
                   <svg viewBox="0 0 132 100" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M66 9L10 3v88l56 6 56-6V3z" fill="#fff"/><path d="M66 9v88" stroke-dasharray="3 3" stroke-width="1.2"/><path d="M66 3v100" stroke="#FF4A1C" stroke-width="2.4" stroke-linecap="round"/><path d="M22 22h30M22 30h30M22 38h30M22 50h30M22 58h30M80 26h30M80 34h30M80 42h30M80 54h30M80 62h30" stroke-width="1.2" stroke-linecap="round" opacity=".45"/></svg>
                   <div><b>Cuadernillo con elástico</b><span>Hojas A3 dobladas por el centro, con portada y contraportada.</span><i>A4 cerrado · A3 abierto</i></div></button>
@@ -1142,7 +1145,7 @@
       ajustarVista();
       const i = e.data.info;
       const vi = document.getElementById('vistaInfo');
-      const que = i.formato === 'elastico' ? `Cuadernillo · ${i.paginas} páginas · ${i.hojas} ${i.hojas > 1 ? 'hojas' : 'hoja'} A3` : `${i.formato === 'slim' ? 'A4 slim' : i.formato === 'a5x2' ? 'A5, dos por folio' : 'A4'} · ${i.paginas} ${i.paginas > 1 ? 'páginas' : 'página'}`;
+      const que = i.formato === 'elastico' ? `Cuadernillo · ${i.paginas} páginas · ${i.hojas} ${i.hojas > 1 ? 'hojas' : 'hoja'} A3` : `${i.formato === 'slim' ? 'A4 slim' : i.formato === 'cuadrado' ? 'Cuadrado 21 × 21 cm' : i.formato === 'a5x2' ? 'A5, dos por folio' : 'A4'} · ${i.paginas} ${i.paginas > 1 ? 'páginas' : 'página'}`;
       if (vi) vi.textContent = `${que} · ${i.platos} platos · ${NOMBRE_ESTILO[ed.estilo] || ed.estilo}`;
       ed.info = i; pintarFormato(); pintarColor();
     }
@@ -1272,6 +1275,7 @@
   // Los formatos que no son un A4 normal necesitan ajustes que solo puede poner quien imprime: se avisa antes.
   const AVISO_IMPRIMIR = {
     slim: 'Elige <strong>«tamaño real»</strong> (o 100 %), no «ajustar a la página». Sale en un folio y cortas el sobrante.',
+    cuadrado: 'Elige <strong>«tamaño real»</strong> (o 100 %), no «ajustar a la página». Sale en un folio y cortas el sobrante.',
     elastico: 'Papel <strong>A3</strong>, a <strong>doble cara</strong> y volteando por el <strong>borde corto</strong>, a tamaño real. Haz antes una copia de prueba y dóblala.',
     a5x2: 'Elige <strong>«tamaño real»</strong> (o 100 %) y orientación <strong>horizontal</strong>. Después cortas por la marca del centro.'
   };
@@ -1450,9 +1454,10 @@
       El PDF sale ya montado en A3 apaisado${i ? `: ${i.hojas} ${i.hojas > 1 ? 'hojas' : 'hoja'}, ${i.paginas} páginas` : ''}, con las páginas en el orden correcto para que al doblar queden seguidas.
       <ol><li>Imprime en A3 a doble cara, volteando por el <b style="display:inline">borde corto</b>.</li><li>Hiende y dobla cada hoja por el centro.</li><li>Mete unas dentro de otras, en orden, y pasa el elástico.</li></ol></div>`
       : ed.formato === 'a5x2' ? `<div class="formato-nota"><b>Cómo se imprime</b>El PDF es un folio apaisado con el menú dos veces. Imprime «a tamaño real» y corta por la marca del centro: salen dos hojas A5.</div>`
+      : ed.formato === 'cuadrado' ? `<div class="formato-nota"><b>Cómo se imprime el cuadrado</b>El PDF mide 21 × 21 cm. En imprenta, pídelo a ese tamaño. En una impresora de casa, imprime «a tamaño real» en un folio y corta el sobrante.</div>`
       : ed.formato === 'slim' ? `<div class="formato-nota"><b>Cómo se imprime el A4 slim</b>El PDF mide 14 × 29,7 cm. En imprenta, pídelo a ese tamaño. En una impresora de casa, imprime «a tamaño real» en un folio y corta el sobrante.</div>` : '';
     if (pie) pie.textContent = ed.formato === 'a5x2' ? 'Aquí ves una hoja. En el PDF sale dos veces en un folio apaisado, para cortar.' : ed.formato === 'elastico' ? 'Aquí la ves página a página. El PDF sale montado en A3 para imprimir y doblar.'
-      : ed.formato === 'slim' ? 'A4 slim, 14 × 29,7 cm. Antes de imprimir, revisa precios y alérgenos.' : 'A4 listo para imprimir. Antes de imprimir, revisa precios y alérgenos.';
+      : ed.formato === 'slim' ? 'A4 slim, 14 × 29,7 cm. Antes de imprimir, revisa precios y alérgenos.' : ed.formato === 'cuadrado' ? 'Cuadrado, 21 × 21 cm. Antes de imprimir, revisa precios y alérgenos.' : 'A4 listo para imprimir. Antes de imprimir, revisa precios y alérgenos.';
   }
 
   // ── Alérgenos ──

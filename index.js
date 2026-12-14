@@ -549,7 +549,7 @@ function slug(s) {
 app.post('/pdf', limitePDF, async (req, res) => {
   try {
     const { carta, estilo, logo } = req.body || {};
-    const formato = ['slim', 'elastico', 'a5x2'].includes((req.body || {}).formato) ? req.body.formato : 'a4';
+    const formato = ['slim', 'elastico', 'a5x2', 'cuadrado'].includes((req.body || {}).formato) ? req.body.formato : 'a4';
     if (!carta || !Array.isArray(carta.secciones)) return res.status(400).json({ ok: false, error: 'Falta la carta.' });
     const limpia = normalizarCarta(carta);
     if (!limpia.secciones.length) return res.status(400).json({ ok: false, error: 'La carta está vacía.' });
@@ -580,7 +580,7 @@ app.post('/pdf', limitePDF, async (req, res) => {
 
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="${limpia.menu ? 'menu-del-dia' : 'carta'}-${slug(limpia.nombre_restaurante)}${formato === 'slim' ? '-slim' : formato === 'elastico' ? '-cuadernillo-a3' : formato === 'a5x2' ? '-a5-dos-por-folio' : ''}.pdf"`,
+      'Content-Disposition': `attachment; filename="${limpia.menu ? 'menu-del-dia' : 'carta'}-${slug(limpia.nombre_restaurante)}${formato === 'slim' ? '-slim' : formato === 'cuadrado' ? '-cuadrada' : formato === 'elastico' ? '-cuadernillo-a3' : formato === 'a5x2' ? '-a5-dos-por-folio' : ''}.pdf"`,
       'Cache-Control': 'no-store'
     });
     // Versión gratis: la carta se envía al email (así el email es de verdad). Si el correo falla, se descarga igual.
