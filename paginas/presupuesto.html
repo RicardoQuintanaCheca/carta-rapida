@@ -318,7 +318,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
           Cambiar algo
         </button>
-        <a class="enlace" id="verEn3D" href="#">Verla en 3D</a>
+        <a class="enlace" id="verEn3D" href="#" target="_blank" rel="noopener">Verla en 3D</a>
       </div>
     </footer>
   </section>
@@ -595,7 +595,7 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
     if (!vista.f || !vista.lista || !estado.carta) return;
     vista.id++;
     $('escala').classList.add('cargando');
-    vista.f.contentWindow.postMessage({ tipo: 'componer', id: vista.id, carta: cartaFinal(), estilo: estado.estilo, logo: logoFinal(), credito: true, formato: formato() }, location.origin);
+    vista.f.contentWindow.postMessage({ tipo: 'componer', id: vista.id, carta: cartaFinal(), estilo: estado.estilo, logo: logoFinal(), credito: false, formato: formato() }, location.origin);
   }
   // Vista «carta»: todas las páginas, al ancho del móvil. Vista «portamenú»: la primera página dentro de la tapa.
   function ajustar() {
@@ -668,6 +668,23 @@ label.campo{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weigh
   }
   $('btnPortamenu').onclick = () => { pintarVista('portamenu'); window.scrollTo(0, 0); };
   $('volverCarta').onclick = () => { pintarVista('carta'); window.scrollTo(0, 0); };
+
+  // Verla en 3D: sus hojas, tal como las tiene ahora, dentro de su portamenú en el visor de Kartia
+  $('verEn3D').onclick = async e => {
+    if (!estado.p || !estado.carta) return;
+    e.preventDefault();
+    const a = $('verEn3D'), txt = a.textContent;
+    const w = window.open('', '_blank'); // se abre ya (si no, el navegador la bloquea) y luego se le pone la dirección
+    a.textContent = 'Preparando…';
+    try {
+      const r = await fetch('/api/presupuesto/' + CODIGO + '/hojas', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ carta: cartaFinal(), estilo: estado.estilo, logo: logoFinal() }) });
+      const d = await r.json();
+      const destino = d.ok ? d.visor : estado.p.visor;
+      if (w) w.location.href = destino; else location.href = destino;
+    } catch (err) { if (w) w.location.href = estado.p.visor; }
+    finally { a.textContent = txt; }
+  };
 
   // ── Estilos ──
   ESTILOS.forEach(([k, n]) => {

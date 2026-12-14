@@ -550,11 +550,34 @@ function guardarVista(buf) {
 }
 app.get('/v/:id.jpg', (req, res) => {
   if (!/^[A-Za-z0-9_-]{10,24}$/.test(req.params.id)) return res.status(404).end();
-  res.set('Cache-Control', 'public, max-age=2592000').sendFile(require('path').join(DIR_VISTAS, req.params.id + '.jpg'), e => { if (e && !res.headersSent) res.status(404).end(); });
+  // Se pueden cargar desde el visor 3D de Kartia (otra web): son imágenes públicas con un nombre que no se puede adivinar
+  res.set({ 'Cache-Control': 'public, max-age=2592000', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' }).sendFile(require('path').join(DIR_VISTAS, req.params.id + '.jpg'), e => { if (e && !res.headersSent) res.status(404).end(); });
 });
 setInterval(() => {
   try { const fs = require('fs'); for (const f of fs.readdirSync(DIR_VISTAS)) { const r = require('path').join(DIR_VISTAS, f); if (Date.now() - fs.statSync(r).mtimeMs > 35 * DIA_MS) fs.unlinkSync(r); } } catch (e) {}
 }, 12 * 60 * 60 * 1000).unref();
+// Las hojas de su carta como imágenes, para verlas dentro de su portamenú en el visor 3D de Kartia
+app.post('/api/presupuesto/:codigo/hojas', limitePDF, async (req, res) => {
+  try {
+    const d = await Presupuesto.propuesta(req.params.codigo);
+    if (!d) return res.status(404).json({ ok: false, error: 'No encontramos tu propuesta.' });
+    const { carta, estilo, logo } = req.body || {};
+    if (!carta || !Array.isArray(carta.secciones)) return res.status(400).json({ ok: false, error: 'Falta la carta.' });
+    const limpia = normalizarCarta(carta);
+    if (!limpia.secciones.length) return res.status(400).json({ ok: false, error: 'La carta está vacía.' });
+    const logoOk = typeof logo === 'string' && /^data:image\/(png|jpe?g|webp);base64,[A-Za-z0-9+/=]+$/.test(logo) && logo.length < 2.5 * 1024 * 1024 ? logo : null;
+    const t0 = Date.now();
+    const { imagenes } = await generarImagenes(limpia, { estilo: ESTILOS.includes(estilo) ? estilo : 'mantel', logo: logoOk, formato: d.formato, max: 16, jpeg: true });
+    const hojas = imagenes.map(guardarVista).filter(Boolean);
+    console.log(`[PRESUPUESTO] hojas para el visor · ${d.codigo} · ${hojas.length} · ${Date.now() - t0} ms`);
+    evento('presupuesto_3d', d.formato);
+    res.json({ ok: true, hojas, formato: d.formato, visor: `${d.visor}?hojas=${encodeURIComponent(hojas.join(','))}` });
+  } catch (e) {
+    console.error('[PRESUPUESTO] hojas:', e.message);
+    res.status(500).json({ ok: false, error: 'No hemos podido preparar las hojas. Inténtalo de nuevo.' });
+  }
+});
+
 const NOMBRE_ESTILO = { mantel: 'Mantel', barra: 'Barra', autor: 'Autor', noche: 'Medianoche', sobremesa: 'Sobremesa', brasserie: 'Brasserie', editorial: 'Editorial', sumi: 'Sumi', riviera: 'Riviera', deco: 'Déco', azulejo: 'Azulejo', trattoria: 'Trattoria', cartel: 'Cartel', ticket: 'Ticket', gaceta: 'Gaceta', serigrafia: 'Serigrafía', bloque: 'Bloque', marinero: 'Marinero', brunch: 'Brunch', vermut: 'Vermut', pizarra: 'Pizarra' };
 
 function slug(s) {
@@ -590,9 +613,11 @@ app.post('/pdf', limitePDF, async (req, res) => {
     }
 
     const t0 = Date.now();
-    const desdePresupuesto = Presupuesto.CODIGO_OK.test(String((req.body || {}).presupuesto || ''));
+    const codigoPdf = String((req.body || {}).presupuesto || '');
+    const desdePresupuesto = Presupuesto.CODIGO_OK.test(codigoPdf) && !!(await Presupuesto.propuesta(codigoPdf));
     const porCorreo = !pro && !plan.usuario && destino && CORREO_ACTIVO; // con cuenta se descarga directamente
-    const { pdf, info, vista } = await generarPDF(limpia, { estilo: estiloFinal, logo, credito: !pro, conVista: !!porCorreo, formato });
+    // Cliente de un presupuesto de Kartia: su carta va sin la firma de Carta Rápida
+    const { pdf, info, vista } = await generarPDF(limpia, { estilo: estiloFinal, logo, credito: !pro && !desdePresupuesto, conVista: !!porCorreo, formato });
     console.log(`[PDF] ${estiloFinal} · ${formato} · ${info.paginas} pág · ${info.columnas} col · ${info.platos} platos · ${plan.plan} · ${Date.now() - t0} ms`);
 
     res.set({

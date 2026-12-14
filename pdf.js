@@ -135,9 +135,11 @@ async function generarPDF(carta, { estilo = 'mantel', logo = null, credito = tru
 
 /* ---------- Imágenes para redes sociales: 1080 px de ancho, una por «página» ---------- */
 const PROPORCION_RS = { 'rs-cuadrada': 1080, 'rs-vertical': 1350, 'rs-historia': 1920 };
-async function generarImagenes(carta, { estilo = 'mantel', logo = null, formato = 'rs-cuadrada', max = 10 } = {}) {
+// También sirve para sacar las hojas de imprimir como imágenes (formato a4, slim, cuadrado o elastico, página a página),
+// por ejemplo para ponerlas dentro del portamenú en el visor 3D de Kartia.
+async function generarImagenes(carta, { estilo = 'mantel', logo = null, formato = 'rs-cuadrada', max = 10, jpeg = false } = {}) {
   if (!ESTILOS_VALIDOS.has(estilo)) estilo = 'mantel';
-  if (!PROPORCION_RS[formato]) formato = 'rs-cuadrada';
+  if (!PROPORCION_RS[formato] && !HOJA[formato]) formato = 'rs-cuadrada';
   const nav = await obtenerNavegador();
   // 210 mm son 793,7 px: con este factor cada imagen sale a 1080 px de ancho
   const contexto = await nav.newContext({ deviceScaleFactor: 1080 / (210 * 96 / 25.4), viewport: { width: 900, height: 1500 } });
@@ -161,7 +163,7 @@ async function generarImagenes(carta, { estilo = 'mantel', logo = null, formato 
     }, { carta, estilo, logo, formato });
     const hojas = await pagina.$$('.pagina');
     const imagenes = [];
-    for (const h of hojas.slice(0, max)) imagenes.push(await h.screenshot({ type: 'png' }));
+    for (const h of hojas.slice(0, max)) imagenes.push(await h.screenshot(jpeg ? { type: 'jpeg', quality: 88 } : { type: 'png' }));
     return { imagenes, info, total: hojas.length };
   } finally {
     await contexto.close();
